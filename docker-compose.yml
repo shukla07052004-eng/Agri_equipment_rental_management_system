@@ -3,12 +3,17 @@ services:
 
   db:
     image: postgres:16
-    container_name: odoo_postgres
 
     environment:
       POSTGRES_USER: odoo
       POSTGRES_PASSWORD: odoo
       POSTGRES_DB: postgres
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -18,10 +23,10 @@ services:
 
   odoo:
     image: odoo:18.0
-    container_name: odoo_server
 
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
     ports:
       - "8069:8069"
