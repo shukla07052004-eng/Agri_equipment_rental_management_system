@@ -4,7 +4,8 @@ import { query } from "@/lib/db";
 
 export async function POST() {
   const user = await getSession();
-  if (!user || user.role === "farmer") return NextResponse.json({ error: "Staff access required." }, { status: 403 });
+  if (!user || user.role === "farmer")
+    return NextResponse.json({ error: "Staff access required." }, { status: 403 });
   const result = await query(`WITH due AS (
     SELECT b.id,b.farmer_id,f.user_id,COALESCE(u.full_name,f.farm_name) farmer_name,b.booking_no,
       b.total_amount-COALESCE(p.paid,0) balance

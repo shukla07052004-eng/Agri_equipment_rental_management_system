@@ -4,9 +4,10 @@ import { getSession } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
-    if (!session || session.role === "farmer") return NextResponse.json({ success: false, message: "Staff access required." }, { status: 403 });
+    if (!session || session.role === "farmer")
+      return NextResponse.json({ success: false, message: "Staff access required." }, { status: 403 });
 
-    const data = await req.json()
+    const data = await req.json();
 
     if (!data || typeof data !== "object") {
       return NextResponse.json(
@@ -14,17 +15,17 @@ export async function POST(req: NextRequest) {
           success: false,
           message: "Invalid worker data",
         },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
-    const Name = String(data.Name ?? "").trim()
-    const Role = String(data.Role ?? "").trim()
-    const Phone = String(data.Phone ?? "").trim()
-    const Salary = Number(data.Salary)
-    const joinDate = data.joinDate || ""
-    const   paid= false
-    const advance= 0
+    const Name = String(data.Name ?? "").trim();
+    const Role = String(data.Role ?? "").trim();
+    const Phone = String(data.Phone ?? "").trim();
+    const Salary = Number(data.Salary);
+    const joinDate = data.joinDate || "";
+    const paid = false;
+    const advance = 0;
 
     if (!Name) {
       return NextResponse.json(
@@ -32,8 +33,8 @@ export async function POST(req: NextRequest) {
           success: false,
           message: "Worker name is required",
         },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
     if (!Role) {
@@ -42,8 +43,8 @@ export async function POST(req: NextRequest) {
           success: false,
           message: "Worker role is required",
         },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
     if (!Phone) {
@@ -52,8 +53,8 @@ export async function POST(req: NextRequest) {
           success: false,
           message: "Valid worker phone is required",
         },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
     if (!Number.isFinite(Salary)) {
@@ -62,8 +63,8 @@ export async function POST(req: NextRequest) {
           success: false,
           message: "Valid worker salary is required",
         },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
     if (!joinDate) {
@@ -72,73 +73,65 @@ export async function POST(req: NextRequest) {
           success: false,
           message: "Worker join date is required",
         },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
     const worker = await pool.query(
-    `INSERT INTO workers (worker_name, role, phone, salary, join_date, paid, advance)
+      `INSERT INTO workers (worker_name, role, phone, salary, join_date, paid, advance)
     VALUES ($1, $2, $3, $4, $5, $6, $7)
     RETURNING *`,
-    [Name, Role, Phone, Salary, joinDate, paid, advance]
-    )
-    
+      [Name, Role, Phone, Salary, joinDate, paid, advance],
+    );
 
     return NextResponse.json(
       {
         success: true,
         message: "Worker added successfully",
-      data: worker.rows[0],
+        data: worker.rows[0],
       },
-      { status: 201 }
-    )
-
+      { status: 201 },
+    );
   } catch (error) {
-    console.error("Failed to add worker:", error)
+    console.error("Failed to add worker:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to add worker",
+        message: error instanceof Error ? error.message : "Failed to add worker",
       },
-      { status: 500 }
-    )
+      { status: 500 },
+    );
   }
 }
 export async function GET() {
   try {
     const session = await getSession();
-    if (!session || session.role === "farmer") return NextResponse.json({ success: false, message: "Staff access required." }, { status: 403 });
+    if (!session || session.role === "farmer")
+      return NextResponse.json({ success: false, message: "Staff access required." }, { status: 403 });
     const worker = await pool.query(
       `SELECT * 
       FROM workers
-      ORDER BY created_at DESC`
-    )
+      ORDER BY created_at DESC`,
+    );
 
-    const workers = worker.rows
+    const workers = worker.rows;
 
     return NextResponse.json(
       {
         success: true,
         data: workers,
       },
-      { status: 200 }
-    )
+      { status: 200 },
+    );
   } catch (error) {
-    console.error("Failed to fetch workers:", error)
+    console.error("Failed to fetch workers:", error);
     return NextResponse.json(
       {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to fetch workers",
+        message: error instanceof Error ? error.message : "Failed to fetch workers",
       },
-      { status: 500 }
-    )
+      { status: 500 },
+    );
   }
 }
-

@@ -23,9 +23,31 @@ export async function GET() {
       LEFT JOIN bookings b ON b.farmer_id=f.id AND b.status='completed'
       LEFT JOIN (SELECT booking_id,SUM(amount) paid FROM payments GROUP BY booking_id) p ON p.booking_id=b.id GROUP BY f.village ORDER BY f.village`),
   ]);
-  const rows = [["record_type", "machine_or_village", "revenue_inr", "running_cost_inr", "outstanding_inr", "utilization_percent"]];
-  for (const item of machines.rows) rows.push(["machine", item.name, item.revenue, item.cost, 0, Math.min(100, Math.round(Number(item.booked_days) / 30 * 100))]);
+  const rows = [
+    [
+      "record_type",
+      "machine_or_village",
+      "revenue_inr",
+      "running_cost_inr",
+      "outstanding_inr",
+      "utilization_percent",
+    ],
+  ];
+  for (const item of machines.rows)
+    rows.push([
+      "machine",
+      item.name,
+      item.revenue,
+      item.cost,
+      0,
+      Math.min(100, Math.round((Number(item.booked_days) / 30) * 100)),
+    ]);
   for (const item of villages.rows) rows.push(["village", item.village, 0, 0, item.outstanding, 0]);
-  const csv = rows.map(row => row.map(cell).join(",")).join("\r\n");
-  return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="dharti-operations-report.csv"' } });
+  const csv = rows.map((row) => row.map(cell).join(",")).join("\r\n");
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="dharti-operations-report.csv"',
+    },
+  });
 }

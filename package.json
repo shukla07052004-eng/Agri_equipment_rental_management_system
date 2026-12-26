@@ -7,18 +7,19 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint",
+    "format": "prettier --write \"app/**/*.{js,jsx,ts,tsx,css}\" \"components/**/*.{js,jsx,ts,tsx}\" \"lib/**/*.{js,ts}\" \"scripts/**/*.{js,mjs}\" \"*.{json,md,mjs,ts}\"",
+    "format:check": "prettier --check \"app/**/*.{js,jsx,ts,tsx,css}\" \"components/**/*.{js,jsx,ts,tsx}\" \"lib/**/*.{js,ts}\" \"scripts/**/*.{js,mjs}\" \"*.{json,md,mjs,ts}\"",
     "db:setup": "node --env-file-if-exists=.env scripts/setup-db.mjs",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.mjs"
   },
   "dependencies": {
-    "bcrypt": "^6.0.0",
-    "express": "^5.3.0",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
-    "next-auth": "^4.24.15",
     "pg": "^8.16.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
     "twilio": "^6.4.1"
   },
   "devDependencies": {
@@ -27,8 +28,9 @@
     "@types/pg": "^8.15.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5"
   }

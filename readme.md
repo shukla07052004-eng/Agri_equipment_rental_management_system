@@ -10,4 +10,4 @@ Fieldshare is the Next.js app for farm equipment rentals. It uses PostgreSQL for
 4. Run `npm run db:setup` and `npm run db:seed`.
 5. Start the app with `npm run dev` and open `http://localhost:3000`.
 
-The seeded local admin is `admin@fieldshare.local` / `Fieldshare!2026`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before seeding to choose different credentials. New accounts can be created from `/sign-up`.
+The seeded local admin is `admin@fieldshare.local` / `Fieldshare!2026`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before seeding to choose different credentials. New users start at `/Role`, select their role, then complete sign-up.

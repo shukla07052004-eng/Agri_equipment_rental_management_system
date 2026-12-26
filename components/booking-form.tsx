@@ -42,7 +42,10 @@ export function BookingForm({
 
     // Collect all form values
     const formData = new FormData(event.currentTarget);
-    const payload = { ...Object.fromEntries(formData.entries()), farmerIds: formData.getAll("farmerIds").map(String) };
+    const payload = {
+      ...Object.fromEntries(formData.entries()),
+      farmerIds: formData.getAll("farmerIds").map(String),
+    };
 
     // Send booking data to the backend API
     const response = await fetch("/api/bookings", {
@@ -70,178 +73,175 @@ export function BookingForm({
   }
 
   // Filter only equipment that is currently available
-  const available = equipment.filter(
-    (item) => item.status === "available"
-  );
+  const available = equipment.filter((item) => item.status === "available");
 
   return (
     <>
       {/* Button to open the booking modal */}
-      <button
-        className="button button-primary"
-        onClick={() => setOpen(true)}
-      >
+      <button className="button button-primary" onClick={() => setOpen(true)}>
         ＋ New booking
       </button>
 
       {/* Booking modal */}
       {open && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            className="modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-
+        <div className="modal-backdrop" onClick={() => setOpen(false)}>
+          <div className="modal" onClick={(event) => event.stopPropagation()}>
             {/* Modal heading */}
             <div className="modal-heading">
               <div>
-                <span className="eyebrow">
-                  EQUIPMENT REQUEST
-                </span>
+                <span className="eyebrow">EQUIPMENT REQUEST</span>
 
                 <h2>Book equipment</h2>
               </div>
 
               {/* Close modal button */}
-              <button
-                className="modal-close"
-                onClick={() => setOpen(false)}
-              >
+              <button className="modal-close" onClick={() => setOpen(false)}>
                 ×
               </button>
             </div>
 
             {/* Booking form */}
-            <form
-              className="stack-form"
-              onSubmit={submit}
-            >
-
+            <form className="stack-form" onSubmit={submit}>
               {/* Farmer selection – shown only when no farmer is preselected */}
               {!ownFarmerId && (
                 <label>
                   Farmer
-
                   <select
                     name="farmerIds"
                     multiple
                     required
                     size={Math.min(5, farmers.length + 1)}
-                    className="min-h-24"
-                  >
+                    className="min-h-24">
                     <option value="" disabled>
                       Select one or more farmers for the village queue
                     </option>
 
                     {farmers.map((farmer) => (
-                      <option
-                        key={farmer.id}
-                        value={farmer.id}
-                      >
+                      <option key={farmer.id} value={farmer.id}>
                         {farmer.name}
                       </option>
                     ))}
                   </select>
-                  <small className="text-slate-500">Hold Ctrl or Command to select a farmer group; all get individual bills at this agreed rate.</small>
+                  <small className="text-slate-500">
+                    Hold Ctrl or Command to select a farmer group; all get individual bills at this agreed
+                    rate.
+                  </small>
                 </label>
               )}
 
               {/* Equipment selection */}
               <label>
                 Equipment
-
-                <select
-                  name="equipmentId"
-                  required
-                  defaultValue=""
-                >
+                <select name="equipmentId" required defaultValue="">
                   <option value="" disabled>
                     Select available equipment
                   </option>
 
                   {available.map((item) => (
-                    <option
-                      key={item.id}
-                      value={item.id}
-                    >
-                      {item.name} · {item.category} · ₹{Number(item.hourly_rate)}/hr · ₹{Number(item.acre_rate)}/acre · ₹{Number(item.daily_rate)}/day
+                    <option key={item.id} value={item.id}>
+                      {item.name} · {item.category} · ₹{Number(item.hourly_rate)}/hr · ₹
+                      {Number(item.acre_rate)}/acre · ₹{Number(item.daily_rate)}/day
                     </option>
                   ))}
                 </select>
               </label>
 
               <div className="form-row">
-                <label>Farm field<select name="fieldId" defaultValue=""><option value="">Choose a saved field (optional)</option>{fields.filter(field => !ownFarmerId || field.farmer_id === ownFarmerId).map(field => <option key={field.id} value={field.id}>{field.name} · {field.village} · {field.area_acres} acres</option>)}</select></label>
-                <label>Service unit<select name="rateUnit" required defaultValue=""><option value="" disabled>Choose hours, acres or days</option><option value="hour">Hour</option><option value="acre">Acre</option><option value="day">Day</option></select></label>
+                <label>
+                  Farm field
+                  <select name="fieldId" defaultValue="">
+                    <option value="">Choose a saved field (optional)</option>
+                    {fields
+                      .filter((field) => !ownFarmerId || field.farmer_id === ownFarmerId)
+                      .map((field) => (
+                        <option key={field.id} value={field.id}>
+                          {field.name} · {field.village} · {field.area_acres} acres
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  Service unit
+                  <select name="rateUnit" required defaultValue="">
+                    <option value="" disabled>
+                      Choose hours, acres or days
+                    </option>
+                    <option value="hour">Hour</option>
+                    <option value="acre">Acre</option>
+                    <option value="day">Day</option>
+                  </select>
+                </label>
               </div>
               <div className="form-row">
-                <label>Hours / acres<input name="quantity" type="number" min="0.5" step="0.5" defaultValue="1" required /></label>
-                <label>Agreed group rate (₹ / unit)<input name="agreedRate" type="number" min="0" step="1" placeholder="Use machine's listed rate" /></label>
+                <label>
+                  Hours / acres
+                  <input name="quantity" type="number" min="0.5" step="0.5" defaultValue="1" required />
+                </label>
+                <label>
+                  Agreed group rate (₹ / unit)
+                  <input
+                    name="agreedRate"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="Use machine's listed rate"
+                  />
+                </label>
               </div>
-              {!ownFarmerId && <div className="form-row"><label>Booking source<select name="source"><option value="phone">Phone call</option><option value="missed_call">Missed call follow-up</option><option value="web">Web request</option><option value="staff_entry">Walk-in / staff entry</option></select></label><label>Farmer group<input name="groupName" placeholder="Sarpanch / village group" /></label></div>}
+              {!ownFarmerId && (
+                <div className="form-row">
+                  <label>
+                    Booking source
+                    <select name="source">
+                      <option value="phone">Phone call</option>
+                      <option value="missed_call">Missed call follow-up</option>
+                      <option value="web">Web request</option>
+                      <option value="staff_entry">Walk-in / staff entry</option>
+                    </select>
+                  </label>
+                  <label>
+                    Farmer group
+                    <input name="groupName" placeholder="Sarpanch / village group" />
+                  </label>
+                </div>
+              )}
 
               {/* Booking start and end dates */}
               <div className="form-row">
-
                 <label>
                   Start date
-
-                  <input
-                    name="startDate"
-                    type="date"
-                    required
-                  />
+                  <input name="startDate" type="date" required />
                 </label>
 
                 <label>
                   End date
-
-                  <input
-                    name="endDate"
-                    type="date"
-                    required
-                  />
+                  <input name="endDate" type="date" required />
                 </label>
 
-                <label>Start time<input name="startTime" type="time" defaultValue="06:00" required /></label>
-
+                <label>
+                  Start time
+                  <input name="startTime" type="time" defaultValue="06:00" required />
+                </label>
               </div>
 
-              <label>Estimated machine hours<input name="durationHours" type="number" min="0.5" step="0.5" defaultValue="4" required /></label>
+              <label>
+                Estimated machine hours
+                <input name="durationHours" type="number" min="0.5" step="0.5" defaultValue="4" required />
+              </label>
 
               {/* Additional booking notes */}
               <label>
                 Notes
-
-                <textarea
-                  name="notes"
-                  rows={3}
-                  placeholder="Field, crop, or delivery details"
-                />
+                <textarea name="notes" rows={3} placeholder="Field, crop, or delivery details" />
               </label>
 
               {/* Display error message */}
-              {error && (
-                <p className="form-error">
-                  {error}
-                </p>
-              )}
+              {error && <p className="form-error">{error}</p>}
 
               {/* Submit booking request */}
-              <button
-                className="button button-primary"
-                disabled={busy || !available.length}
-              >
-                {busy
-                  ? "Sending…"
-                  : available.length
-                    ? "Send booking request"
-                    : "No equipment available"}
+              <button className="button button-primary" disabled={busy || !available.length}>
+                {busy ? "Sending…" : available.length ? "Send booking request" : "No equipment available"}
               </button>
-
             </form>
           </div>
         </div>

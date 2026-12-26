@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { sendWhatsAppMessage } from "@/lib/sendWhatsapp";
 import { getSession } from "@/lib/auth";
@@ -19,10 +18,7 @@ export async function POST(request: Request) {
     const message = String(body.message ?? "").trim();
 
     if (!phone || !message) {
-      return NextResponse.json(
-        { error: "Phone and message are required." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Phone and message are required." }, { status: 400 });
     }
 
     const result = await sendWhatsAppMessage(phone, message);
@@ -37,7 +33,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to send WhatsApp message." },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

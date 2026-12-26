@@ -1,9 +1,5 @@
-
 import { NextResponse } from "next/server";
-import {
-  createSession,
-  verifyPassword,
-} from "@/lib/auth";
+import { createSession, verifyPassword } from "@/lib/auth";
 import { query } from "@/lib/db";
 
 export async function POST(request: Request) {
@@ -22,7 +18,7 @@ export async function POST(request: Request) {
       {
         error: "Enter your email and password.",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -36,21 +32,18 @@ export async function POST(request: Request) {
      FROM users
      WHERE email=$1
      LIMIT 1`,
-    [email]
+    [email],
   );
 
   const user = result.rows[0];
 
   // Verify user credentials
-  if (
-    !user ||
-    !verifyPassword(password, user.password_hash)
-  ) {
+  if (!user || !verifyPassword(password, user.password_hash)) {
     return NextResponse.json(
       {
         error: "Email or password is incorrect.",
       },
-      { status: 401 }
+      { status: 401 },
     );
   }
 

@@ -9,7 +9,10 @@ export async function sendWhatsAppMessage(phone: string, message: string) {
     throw new Error("Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_WHATSAPP_NUMBER in .env.");
   }
 
-  const number = phone.trim().replace(/^whatsapp:/i, "").replace(/[\s()-]/g, "");
+  const number = phone
+    .trim()
+    .replace(/^whatsapp:/i, "")
+    .replace(/[\s()-]/g, "");
   const recipient = number.startsWith("00") ? `+${number.slice(2)}` : number;
   if (!/^\+[1-9]\d{7,14}$/.test(recipient)) {
     throw new Error("Enter the recipient phone number in international format, for example +919876543210.");
