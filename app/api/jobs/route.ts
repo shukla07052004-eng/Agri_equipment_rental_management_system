@@ -128,7 +128,7 @@ export async function PATCH(request: Request) {
         if (reaper.rows[0]) {
           const next = await client.query<{ id: string }>(
             `INSERT INTO bookings (booking_no,farmer_id,equipment_id,field_id,start_date,end_date,status,notes,source,rate_unit,quantity,unit_rate,total_amount)
-            VALUES ($1,$2,$3,$4,$5,$5,'pending',$6,'staff_entry','acre',$7,$8,$7*$8) RETURNING id`,
+            VALUES ($1,$2,$3,$4,$5,$5,'pending',$6,'staff_entry','acre',$7,$8,$7::numeric*$8::numeric) RETURNING id`,
             [
               `SR-${Date.now().toString().slice(-8)}`,
               job.farmer_id,
@@ -147,10 +147,20 @@ export async function PATCH(request: Request) {
       if (!/tool|pump|sprayer/i.test(job.category))
         throw new Error("Only small tools use the return and deposit flow.");
       const returned = new Date(String(body.returnedAt || new Date().toISOString()));
-      const due = new Date(`${job.end_date}T23:59:59`);
+      const endDate =
+        job.end_date instanceof Date
+          ? job.end_date.toISOString().slice(0, 10)
+          : String(job.end_date).slice(0, 10);
+      const due = new Date(`${endDate}T23:59:59.999Z`);
+      if (Number.isNaN(returned.valueOf()) || Number.isNaN(due.valueOf()))
+        throw new Error("Choose a valid tool return date.");
       const lateDays = Math.max(0, Math.ceil((returned.valueOf() - due.valueOf()) / 86400000));
-      const damage = Math.max(0, Number(body.damageFee || 0));
-      const lateFee = lateDays * Math.max(0, Number(body.lateRate || job.unit_rate));
+      const damageAmount = Number(body.damageFee || 0);
+      const lateRate = Number(body.lateRate || job.unit_rate);
+      if (!Number.isFinite(damageAmount) || damageAmount < 0 || !Number.isFinite(lateRate) || lateRate < 0)
+        throw new Error("Enter valid damage and late-fee amounts.");
+      const damage = damageAmount;
+      const lateFee = lateDays * lateRate;
       const refund = Math.max(0, Number(job.deposit_amount) - damage);
       await client.query(
         "UPDATE bookings SET status='completed',returned_at=$2,return_condition=$3,late_days=$4,late_fee=$5,damage_fee=$6,deposit_refund=$7,total_amount=total_amount+$5+$6 WHERE id=$1",

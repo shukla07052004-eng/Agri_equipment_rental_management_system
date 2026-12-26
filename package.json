@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint",
+    "test:pdf-workflow": "node --env-file-if-exists=.env scripts/test-pdf-workflow.mjs",
     "format": "prettier --write \"app/**/*.{js,jsx,ts,tsx,css}\" \"components/**/*.{js,jsx,ts,tsx}\" \"lib/**/*.{js,ts}\" \"scripts/**/*.{js,mjs}\" \"*.{json,md,mjs,ts}\"",
     "format:check": "prettier --check \"app/**/*.{js,jsx,ts,tsx,css}\" \"components/**/*.{js,jsx,ts,tsx}\" \"lib/**/*.{js,ts}\" \"scripts/**/*.{js,mjs}\" \"*.{json,md,mjs,ts}\"",
     "db:setup": "node --env-file-if-exists=.env scripts/setup-db.mjs",

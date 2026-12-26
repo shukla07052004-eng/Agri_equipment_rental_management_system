@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { pool, query } from "@/lib/db";
+import { notifyBookingConfirmed, notifyBookingRejected } from "@/lib/notification";
 
 export async function GET() {
   const user = await getSession();
@@ -159,8 +160,14 @@ export async function PATCH(request: Request) {
     try {
       await client.query("BEGIN");
       const result = await client.query(
-        `SELECT b.status,b.booking_no,b.farmer_id,f.user_id
-         FROM bookings b JOIN farmers f ON f.id=b.farmer_id
+        `SELECT b.status,b.booking_no,b.farmer_id,b.total_amount,
+                e.name equipment_name,f.user_id,f.phone,
+                COALESCE(u.full_name,f.farm_name) farmer_name,
+                TO_CHAR(b.start_date,'DD Mon YYYY') booking_date
+         FROM bookings b
+         JOIN farmers f ON f.id=b.farmer_id
+         JOIN equipment e ON e.id=b.equipment_id
+         LEFT JOIN users u ON u.id=f.user_id
          WHERE b.id=$1 FOR UPDATE OF b`,
         [bookingId],
       );
@@ -180,7 +187,23 @@ export async function PATCH(request: Request) {
         [booking.user_id, booking.farmer_id, title, message],
       );
       await client.query("COMMIT");
-      return NextResponse.json({ ok: true, status });
+      let whatsappSent = false;
+      try {
+        const details = {
+          phone: booking.phone,
+          farmerName: booking.farmer_name,
+          equipmentName: booking.equipment_name,
+          bookingDate: booking.booking_date,
+          bookingId: booking.booking_no,
+        };
+        if (action === "approve")
+          await notifyBookingConfirmed({ ...details, amount: Number(booking.total_amount) });
+        else await notifyBookingRejected(details);
+        whatsappSent = true;
+      } catch (error) {
+        console.error("WhatsApp notification failed:", error);
+      }
+      return NextResponse.json({ ok: true, status, whatsappSent });
     } catch (error) {
       await client.query("ROLLBACK");
       return NextResponse.json(
