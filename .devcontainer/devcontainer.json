@@ -1,16 +1,18 @@
 
 {
-  "remoteUser": "root",
   "name": "Odoo Hackathon",
   "dockerComposeFile": "../docker-compose.yml",
   "service": "odoo",
   "runServices": ["db", "odoo"],
-  "workspaceFolder": "/mnt/extra-addons",
+  "workspaceFolder": "/workspaces/Agriculture_rental_system",
+  "remoteUser": "root",
   "shutdownAction": "none",
   "overrideCommand": false,
+
   "remoteEnv": {
     "SHELL": "/bin/bash"
   },
+
   "customizations": {
     "vscode": {
       "extensions": [
@@ -22,12 +24,7 @@
         "python.analysis.extraPaths": [
           "/usr/lib/python3/dist-packages"
         ],
-        "terminal.integrated.defaultProfile.linux": "bash",
-        "terminal.integrated.profiles.linux": {
-          "bash": {
-            "path": "/bin/bash"
-          }
-        }
+        "terminal.integrated.defaultProfile.linux": "bash"
       }
     }
   }

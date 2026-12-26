@@ -31,10 +31,10 @@ services:
       USER: odoo
       PASSWORD: odoo
 
-    command:
-      --dev=allP  
+    command: --dev=all
 
     volumes:
+      - .:/workspaces/Agriculture_rental_system
       - ./addons:/mnt/extra-addons
       - odoo-data:/var/lib/odoo
 
