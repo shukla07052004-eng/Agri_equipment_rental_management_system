@@ -1,0 +1,46 @@
+
+services:
+
+  db:
+    image: postgres:16
+    container_name: odoo_postgres
+
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    restart: unless-stopped
+
+
+  odoo:
+    image: odoo:18.0
+    container_name: odoo_server
+
+    depends_on:
+      - db
+
+    ports:
+      - "8069:8069"
+
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+
+    command:
+      --dev=allP  
+
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - odoo-data:/var/lib/odoo
+
+    restart: unless-stopped
+
+
+volumes:
+  pgdata:
+  odoo-data:
