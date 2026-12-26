@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type AccountRole = "farmer" | "owner" | "worker" | "staff";
+type AccountRole = "farmer" | "admin" | "owner" | "worker" | "staff";
 
 export function AuthForm({ mode, selectedRole = "farmer" }: { mode: "login" | "register"; selectedRole?: AccountRole | null }) {
   const [error, setError] = useState("");

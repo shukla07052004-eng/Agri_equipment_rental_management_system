@@ -136,30 +136,15 @@ export function EquipmentForm({
                 </label>
               </div>
 
-              {/* Daily rate and equipment location */}
               <div className="form-row">
-                <label>
-                  Daily rate (₹)
-
-                  <input
-                    name="dailyRate"
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    placeholder="2500"
-                  />
-                </label>
-
-                <label>
-                  Location
-
-                  <input
-                    name="location"
-                    placeholder="Village / depot"
-                  />
-                </label>
+                <label>Hourly rate (₹)<input name="hourlyRate" type="number" min="0" step="1" placeholder="1000" /></label>
+                <label>Per-acre rate (₹)<input name="acreRate" type="number" min="0" step="1" placeholder="900 / 2000 for combine" /></label>
               </div>
+              <div className="form-row">
+                <label>Daily rate (₹)<input name="dailyRate" type="number" min="0" step="1" defaultValue="300" /></label>
+                <label>Tool deposit (₹)<input name="depositAmount" type="number" min="0" step="1" defaultValue="1000" /></label>
+              </div>
+              <label>Depot or village<input name="location" placeholder="Village / depot" /></label>
 
               {/* Equipment description */}
               <label>

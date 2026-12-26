@@ -8,11 +8,15 @@ import { useRouter } from "next/navigation";
 // 1. Define component props (equipment data)
 export function MaintenanceForm({
   equipment,
+  parts = [],
 }: {
   equipment: {
     id: string;
     name: string;
+    engine_hours?: string;
+    service_due_hours?: string;
   }[];
+  parts?: { id: string; name: string; quantity: number }[];
 }) {
 
   // 2. State management
@@ -154,7 +158,7 @@ export function MaintenanceForm({
                       key={item.id}
                       value={item.id}
                     >
-                      {item.name}
+                      {item.name} · {item.engine_hours ?? 0}h / due {item.service_due_hours ?? 250}h
                     </option>
 
                   ))}
@@ -201,6 +205,13 @@ export function MaintenanceForm({
                 </label>
 
               </div>
+
+              <div className="form-row">
+                <label>Service due at meter hours<input name="engineHoursDue" type="number" min="0" step="0.1" placeholder="Use machine's due meter" /></label>
+                <label>Mechanic / contact<input name="mechanic" placeholder="Name or phone" /></label>
+              </div>
+              {parts?.length ? <label>Spare part to reserve<select name="partId" defaultValue=""><option value="">No part selected</option>{parts.map(part => <option key={part.id} value={part.id}>{part.name} · {part.quantity} available</option>)}</select></label> : null}
+              <label className="flex items-center gap-2"><input name="breakdown" type="checkbox" value="true" />Breakdown: block machine and notify waiting farmers</label>
 
 
               {/* Error Message */}

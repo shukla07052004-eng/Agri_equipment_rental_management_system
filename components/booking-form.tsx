@@ -12,13 +12,18 @@ type Choice = {
 export function BookingForm({
   equipment,
   farmers,
+  fields,
   ownFarmerId,
 }: {
   equipment: (Choice & {
+    category: string;
     daily_rate: string;
+    hourly_rate: string;
+    acre_rate: string;
     status: string;
   })[];
   farmers: Choice[];
+  fields: (Choice & { farmer_id: string; area_acres: string; village: string })[];
   ownFarmerId: string | null;
 }) {
   // Manage modal, error, and loading states
@@ -36,9 +41,8 @@ export function BookingForm({
     setError("");
 
     // Collect all form values
-    const payload = Object.fromEntries(
-      new FormData(event.currentTarget).entries()
-    );
+    const formData = new FormData(event.currentTarget);
+    const payload = { ...Object.fromEntries(formData.entries()), farmerIds: formData.getAll("farmerIds").map(String) };
 
     // Send booking data to the backend API
     const response = await fetch("/api/bookings", {
@@ -122,12 +126,14 @@ export function BookingForm({
                   Farmer
 
                   <select
-                    name="farmerId"
+                    name="farmerIds"
+                    multiple
                     required
-                    defaultValue=""
+                    size={Math.min(5, farmers.length + 1)}
+                    className="min-h-24"
                   >
                     <option value="" disabled>
-                      Select a farmer
+                      Select one or more farmers for the village queue
                     </option>
 
                     {farmers.map((farmer) => (
@@ -139,6 +145,7 @@ export function BookingForm({
                       </option>
                     ))}
                   </select>
+                  <small className="text-slate-500">Hold Ctrl or Command to select a farmer group; all get individual bills at this agreed rate.</small>
                 </label>
               )}
 
@@ -160,13 +167,21 @@ export function BookingForm({
                       key={item.id}
                       value={item.id}
                     >
-                      {item.name} · ₹
-                      {Number(item.daily_rate).toLocaleString("en-IN")}
-                      /day
+                      {item.name} · {item.category} · ₹{Number(item.hourly_rate)}/hr · ₹{Number(item.acre_rate)}/acre · ₹{Number(item.daily_rate)}/day
                     </option>
                   ))}
                 </select>
               </label>
+
+              <div className="form-row">
+                <label>Farm field<select name="fieldId" defaultValue=""><option value="">Choose a saved field (optional)</option>{fields.filter(field => !ownFarmerId || field.farmer_id === ownFarmerId).map(field => <option key={field.id} value={field.id}>{field.name} · {field.village} · {field.area_acres} acres</option>)}</select></label>
+                <label>Service unit<select name="rateUnit" required defaultValue=""><option value="" disabled>Choose hours, acres or days</option><option value="hour">Hour</option><option value="acre">Acre</option><option value="day">Day</option></select></label>
+              </div>
+              <div className="form-row">
+                <label>Hours / acres<input name="quantity" type="number" min="0.5" step="0.5" defaultValue="1" required /></label>
+                <label>Agreed group rate (₹ / unit)<input name="agreedRate" type="number" min="0" step="1" placeholder="Use machine's listed rate" /></label>
+              </div>
+              {!ownFarmerId && <div className="form-row"><label>Booking source<select name="source"><option value="phone">Phone call</option><option value="missed_call">Missed call follow-up</option><option value="web">Web request</option><option value="staff_entry">Walk-in / staff entry</option></select></label><label>Farmer group<input name="groupName" placeholder="Sarpanch / village group" /></label></div>}
 
               {/* Booking start and end dates */}
               <div className="form-row">
@@ -191,7 +206,11 @@ export function BookingForm({
                   />
                 </label>
 
+                <label>Start time<input name="startTime" type="time" defaultValue="06:00" required /></label>
+
               </div>
+
+              <label>Estimated machine hours<input name="durationHours" type="number" min="0.5" step="0.5" defaultValue="4" required /></label>
 
               {/* Additional booking notes */}
               <label>
