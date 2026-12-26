@@ -1,0 +1,1798 @@
+
+/* =========================================
+   1. GOOGLE FONTS
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+
+/* =========================================
+   2. ROOT VARIABLES
+========================================= */
+
+:root {
+    --ink: #20281f;
+    --muted: #7d887d;
+    --line: #e9ece7;
+    --paper: #f7f8f5;
+
+    --green: #2f6d46;
+    --green-dark: #245638;
+    --green-soft: #eaf2e9;
+
+    --orange: #d98c52;
+    --white: #fff;
+
+    --shadow: 0 10px 32px rgba(38, 55, 39, .05);
+}
+
+
+/* =========================================
+   3. GLOBAL STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    font-family: "DM Sans", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app-shell {
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   4. SIDEBAR
+========================================= */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+
+    width: 246px;
+
+    background: #fff;
+    border-right: 1px solid var(--line);
+
+    padding: 29px 17px 18px;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 10;
+}
+
+
+/* Brand */
+
+.brand {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    padding: 0 10px;
+
+    color: #27352a;
+
+    font: 800 20px Manrope, sans-serif;
+    letter-spacing: -.9px;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+
+    width: 33px;
+    height: 33px;
+
+    border-radius: 11px;
+
+    background: var(--green);
+    color: #fff;
+
+    font: 800 22px Manrope;
+}
+
+.brand-period {
+    color: #dd9560;
+}
+
+.brand small {
+    display: block;
+
+    font: 700 8px "DM Sans", sans-serif;
+    letter-spacing: 1.25px;
+
+    color: #8a9688;
+    margin-top: 3px;
+}
+
+
+/* Navigation */
+
+.nav-caption {
+    padding: 46px 12px 11px;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+
+    color: #a4ada2;
+}
+
+.main-nav {
+    display: grid;
+    gap: 5px;
+}
+
+.nav-link {
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 0 12px;
+
+    border-radius: 8px;
+
+    color: #737e72;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    transition: .18s;
+}
+
+.nav-link span {
+    width: 16px;
+    text-align: center;
+
+    font-size: 16px;
+    color: #939d91;
+}
+
+.nav-link:hover {
+    background: #f3f6f1;
+    color: var(--green);
+}
+
+.nav-link[href="/"] {
+    background: #edf4eb;
+    color: var(--green);
+    font-weight: 700;
+}
+
+.nav-link[href="/"] span {
+    color: var(--green);
+}
+
+
+/* Sidebar Footer */
+
+.sidebar-foot {
+    margin-top: auto;
+}
+
+.help-card {
+    background: #f1f5ed;
+
+    border-radius: 11px;
+    padding: 15px;
+
+    margin: 0 2px 16px;
+
+    position: relative;
+    overflow: hidden;
+}
+
+.help-spark {
+    color: #d48b53;
+    font-size: 19px;
+
+    display: block;
+    margin-bottom: 8px;
+}
+
+.help-card strong,
+.help-card small {
+    display: block;
+}
+
+.help-card strong {
+    font: 700 11px Manrope;
+}
+
+.help-card small {
+    font-size: 10px;
+    color: #7c8977;
+
+    line-height: 1.45;
+    margin-top: 5px;
+}
+
+
+/* User Profile */
+
+.user-mini {
+    border-top: 1px solid var(--line);
+
+    padding: 15px 3px 0;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+
+    flex: none;
+
+    width: 31px;
+    height: 31px;
+
+    border-radius: 50%;
+
+    background: #e6eee3;
+    color: var(--green);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.user-mini-text {
+    min-width: 0;
+
+    display: grid;
+    gap: 3px;
+
+    flex: 1;
+}
+
+.user-mini-text b {
+    font-size: 10px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-mini-text small {
+    font-size: 9px;
+    color: #8c958b;
+
+    text-transform: capitalize;
+}
+
+.logout-button {
+    background: none;
+    border: 0;
+
+    color: #879286;
+
+    font-size: 17px;
+    padding: 4px;
+}
+
+
+/* =========================================
+   5. MAIN CONTENT
+========================================= */
+
+.main-content {
+    margin-left: 246px;
+    min-height: 100vh;
+}
+
+.page-wrap {
+    max-width: 1460px;
+
+    margin: 0 auto;
+    padding: 38px 47px 55px;
+}
+
+
+/* Page Header */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+    margin-bottom: 29px;
+}
+
+.breadcrumb {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+
+    color: #98a195;
+}
+
+.breadcrumb span {
+    color: #c5cbc3;
+    margin: 0 5px;
+}
+
+.topbar h1 {
+    font: 700 27px Manrope, sans-serif;
+    letter-spacing: -1.2px;
+
+    margin: 13px 0 6px;
+}
+
+.wave {
+    font-size: 20px;
+    color: #d58c52;
+    margin-left: 5px;
+}
+
+.page-subtitle {
+    font-size: 12px;
+    color: #889287;
+    margin: 0;
+}
+
+.heading-count {
+    display: inline-grid;
+    place-items: center;
+
+    vertical-align: 4px;
+
+    margin-left: 6px;
+    padding: 0 8px;
+
+    min-width: 22px;
+    height: 22px;
+
+    border-radius: 12px;
+
+    background: #edf2eb;
+    color: #56714f;
+
+    font: 700 10px "DM Sans";
+    letter-spacing: 0;
+}
+
+
+/* =========================================
+   6. BUTTONS
+========================================= */
+
+.button {
+    height: 39px;
+
+    border: 0;
+    border-radius: 7px;
+
+    padding: 0 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: .18s;
+}
+
+.button-primary {
+    background: var(--green);
+    color: white;
+
+    box-shadow: 0 5px 12px #2f6d4620;
+}
+
+.button-primary:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}
+
+.button:disabled {
+    opacity: .6;
+    cursor: wait;
+    transform: none;
+}
+
+.button-light {
+    background: white;
+    color: var(--green);
+}
+
+.button-light:hover {
+    background: #f1f4ee;
+}
+
+
+/* =========================================
+   7. DASHBOARD STATISTICS
+========================================= */
+
+.stats-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.stat-card,
+.surface-card {
+    background: white;
+
+    border: 1px solid #ebeee8;
+    border-radius: 10px;
+
+    box-shadow: var(--shadow);
+}
+
+.stat-card {
+    padding: 17px 18px 16px;
+    min-height: 112px;
+}
+
+.stat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 8px;
+    letter-spacing: 1.1px;
+    font-weight: 700;
+
+    color: #8d978b;
+}
+
+.stat-icon {
+    width: 28px;
+    height: 28px;
+
+    border-radius: 8px;
+
+    display: grid;
+    place-items: center;
+
+    background: #edf3eb;
+    color: var(--green);
+
+    font-size: 13px;
+}
+
+.stat-icon-1 {
+    background: #f8efe7;
+    color: #c3804c;
+}
+
+.stat-icon-2 {
+    background: #eff0f8;
+    color: #666c9c;
+}
+
+.stat-value {
+    font: 700 25px Manrope, sans-serif;
+    letter-spacing: -.8px;
+
+    margin: 8px 0 5px;
+}
+
+.stat-detail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #929b90;
+    font-size: 10px;
+}
+
+.dot-green,
+.dot-muted {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+    background: #65a46e;
+}
+
+.dot-muted {
+    background: #b2b9af;
+}
+
+
+/* =========================================
+   8. DASHBOARD GRID
+========================================= */
+
+.dashboard-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.75fr)
+        minmax(230px, .85fr);
+
+    gap: 16px;
+}
+
+.bookings-card,
+.fleet-card {
+    min-height: 276px;
+
+    padding: 18px 0 0;
+    overflow: hidden;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 18px 15px;
+}
+
+.eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.15px;
+    font-weight: 700;
+
+    color: #93a08e;
+}
+
+.section-heading h2 {
+    font: 700 15px Manrope;
+    margin: 5px 0 0;
+    letter-spacing: -.3px;
+}
+
+.text-link {
+    font-size: 10px;
+    color: var(--green);
+    font-weight: 700;
+}
+
+.text-link span,
+.fleet-bottom-link span {
+    margin-left: 5px;
+}
+
+
+/* =========================================
+   9. TABLES
+========================================= */
+
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    height: 34px;
+
+    background: #f8f9f7;
+
+    border-top: 1px solid #eff1ed;
+    border-bottom: 1px solid #eff1ed;
+
+    padding: 0 12px;
+
+    color: #99a197;
+
+    font-size: 8px;
+    letter-spacing: .8px;
+    font-weight: 700;
+}
+
+td {
+    height: 44px;
+
+    padding: 0 12px;
+
+    border-bottom: 1px solid #f0f2ef;
+
+    font-size: 10px;
+    color: #6f786e;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.booking-number {
+    font-weight: 700;
+    color: #354437;
+}
+
+
+/* =========================================
+   10. STATUS PILLS
+========================================= */
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 4px 7px;
+
+    border-radius: 20px;
+
+    background: #f1f3ef;
+    color: #7b8479;
+
+    font-size: 8px;
+    font-weight: 700;
+
+    text-transform: capitalize;
+}
+
+.status-pill:before {
+    content: "";
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-pill.available,
+.status-pill.confirmed,
+.status-pill.completed {
+    background: #edf5ed;
+    color: #4c8652;
+}
+
+.status-pill.pending,
+.status-pill.scheduled {
+    background: #fff5e9;
+    color: #bd8645;
+}
+
+.status-pill.active,
+.status-pill.in_progress {
+    background: #ecf2fb;
+    color: #597eae;
+}
+
+.status-pill.cancelled,
+.status-pill.maintenance {
+    background: #faeded;
+    color: #bf6661;
+}
+
+
+/* =========================================
+   11. EQUIPMENT FLEET
+========================================= */
+
+.fleet-card {
+    padding-bottom: 0;
+}
+
+.icon-link {
+    display: grid;
+    place-items: center;
+
+    width: 27px;
+    height: 27px;
+
+    border: 1px solid var(--line);
+    border-radius: 7px;
+
+    color: #74816f;
+    font-size: 14px;
+}
+
+.fleet-list {
+    padding: 0 18px;
+}
+
+.fleet-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 0;
+
+    border-top: 1px solid #f0f2ef;
+}
+
+.machine-icon {
+    display: grid;
+    place-items: center;
+
+    flex: none;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 8px;
+
+    background: #f3f5ef;
+
+    font-size: 18px;
+}
+
+.machine-icon.large {
+    width: 65px;
+    height: 65px;
+
+    font-size: 31px;
+    background: #e6eee2;
+}
+
+.fleet-info {
+    display: grid;
+    gap: 4px;
+
+    min-width: 0;
+    flex: 1;
+}
+
+.fleet-info strong {
+    font-size: 10px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fleet-info small {
+    font-size: 9px;
+    color: #929b90;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: #5da56a;
+}
+
+.status-dot.rented {
+    background: #d99b4b;
+}
+
+.status-dot.maintenance {
+    background: #c76562;
+}
+
+.fleet-bottom-link {
+    display: block;
+
+    border-top: 1px solid #f0f2ef;
+
+    margin-top: 1px;
+    padding: 13px 18px;
+
+    font-size: 10px;
+    color: var(--green);
+    font-weight: 700;
+}
+
+
+/* =========================================
+   12. EMPTY STATES
+========================================= */
+
+.muted {
+    color: #899487;
+    font-size: 11px;
+}
+
+.empty-state {
+    min-height: 200px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    text-align: center;
+    padding: 30px;
+
+    color: #829080;
+}
+
+.empty-state > span {
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 10px;
+
+    background: #f0f4ee;
+    color: var(--green);
+
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.empty-state strong {
+    font: 700 12px Manrope;
+    color: #455442;
+}
+
+.empty-state p {
+    font-size: 10px;
+    margin: 6px 0 11px;
+}
+
+
+/* =========================================
+   13. SEASON BANNER
+========================================= */
+
+.season-banner {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    margin-top: 17px;
+    padding: 20px 23px;
+
+    background: #326645;
+    border-radius: 10px;
+
+    color: #fff;
+    min-height: 118px;
+}
+
+.season-icon {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    border: 1px solid #ffffff36;
+    border-radius: 50%;
+
+    color: #e7b37c;
+    font-size: 21px;
+    flex: none;
+}
+
+.season-banner .eyebrow {
+    color: #d2ddce;
+}
+
+.season-banner h2 {
+    font: 700 17px Manrope;
+    margin: 5px 0;
+}
+
+.season-banner p {
+    font-size: 10px;
+    color: #d5e0d3;
+    margin: 0;
+}
+
+.season-banner .button {
+    margin-left: auto;
+    z-index: 1;
+    white-space: nowrap;
+}
+
+.banner-leaf {
+    position: absolute;
+
+    right: 18%;
+    bottom: -56px;
+
+    font-size: 156px;
+    opacity: .055;
+
+    transform: rotate(-15deg);
+}
+
+
+/* =========================================
+   14. EQUIPMENT CARDS
+========================================= */
+
+.equipment-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+.equipment-card {
+    overflow: hidden;
+
+    background: white;
+
+    border: 1px solid #ebeee8;
+    border-radius: 10px;
+
+    box-shadow: var(--shadow);
+}
+
+.equipment-photo {
+    height: 135px;
+
+    background: linear-gradient(145deg, #edf2e9, #f6f5ef);
+
+    display: grid;
+    place-items: center;
+
+    position: relative;
+}
+
+.equipment-photo .status-pill {
+    position: absolute;
+
+    right: 12px;
+    top: 12px;
+}
+
+.equipment-copy {
+    padding: 15px;
+}
+
+.equipment-copy h2 {
+    font: 700 15px Manrope;
+    margin: 5px 0 2px;
+}
+
+.equipment-model {
+    font-size: 10px;
+    color: #9aa297;
+    margin: 0;
+}
+
+.equipment-description {
+    font-size: 10px;
+    color: #879185;
+
+    line-height: 1.5;
+    min-height: 30px;
+
+    margin: 12px 0;
+}
+
+.equipment-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-top: 11px;
+
+    border-top: 1px solid #edf0eb;
+}
+
+.equipment-card-foot strong {
+    font: 700 15px Manrope;
+}
+
+.equipment-card-foot small,
+.equipment-location {
+    font-size: 9px;
+    color: #90998d;
+}
+
+
+/* =========================================
+   15. EMPTY PAGE
+========================================= */
+
+.page-empty {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-illustration {
+    display: grid;
+    place-items: center;
+
+    width: 55px;
+    height: 55px;
+
+    margin: 0 auto 12px;
+
+    border-radius: 17px;
+
+    background: #edf3eb;
+    color: var(--green);
+
+    font-size: 25px;
+}
+
+.page-empty h2 {
+    font: 700 17px Manrope;
+    margin: 0;
+}
+
+.page-empty p {
+    font-size: 11px;
+    color: #879185;
+
+    margin: 8px 0 18px;
+}
+
+
+/* =========================================
+   16. BOOKING LIST
+========================================= */
+
+.list-card {
+    padding: 2px 0;
+}
+
+.list-card th:first-child,
+.list-card td:first-child {
+    padding-left: 18px;
+}
+
+
+/* =========================================
+   17. FARMER CARDS
+========================================= */
+
+.farmer-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 15px;
+}
+
+.farmer-card {
+    padding: 17px;
+}
+
+.farmer-avatar {
+    width: 39px;
+    height: 39px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background: #eaf1e6;
+    color: var(--green);
+
+    font: 700 15px Manrope;
+}
+
+.farmer-main h2 {
+    font: 700 14px Manrope;
+    margin: 12px 0 3px;
+}
+
+.farmer-main p {
+    font-size: 10px;
+    color: #929b90;
+    margin: 0;
+}
+
+.farmer-details {
+    display: grid;
+    gap: 7px;
+
+    padding: 14px 0;
+    margin-top: 13px;
+
+    border-top: 1px solid #eff1ed;
+    border-bottom: 1px solid #eff1ed;
+
+    color: #6f796e;
+    font-size: 10px;
+}
+
+.farmer-stats {
+    display: flex;
+    gap: 35px;
+
+    padding-top: 13px;
+}
+
+.farmer-stats div {
+    display: grid;
+    gap: 3px;
+}
+
+.farmer-stats strong {
+    font: 700 14px Manrope;
+}
+
+.farmer-stats small {
+    font-size: 9px;
+    color: #9aa397;
+}
+
+
+/* =========================================
+   18. MODAL
+========================================= */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+
+    background: #1b281dcc;
+    backdrop-filter: blur(3px);
+
+    z-index: 30;
+
+    display: grid;
+    place-items: center;
+
+    padding: 20px;
+}
+
+.modal {
+    width: min(100%, 500px);
+    max-height: 90vh;
+
+    overflow: auto;
+
+    background: white;
+
+    border-radius: 13px;
+    padding: 23px;
+
+    box-shadow: 0 24px 80px #18231d40;
+}
+
+.modal-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    margin-bottom: 18px;
+}
+
+.modal-heading h2 {
+    font: 700 20px Manrope;
+    margin: 5px 0 0;
+}
+
+.modal-close {
+    width: 28px;
+    height: 28px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #f2f4f0;
+    color: #687566;
+
+    font-size: 19px;
+}
+
+
+/* =========================================
+   19. FORMS
+========================================= */
+
+.stack-form,
+.auth-form {
+    display: grid;
+    gap: 13px;
+}
+
+.stack-form label,
+.auth-form label {
+    display: grid;
+    gap: 6px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    color: #5b6658;
+}
+
+.stack-form input,
+.stack-form select,
+.stack-form textarea,
+.auth-form input {
+    width: 100%;
+    height: 39px;
+
+    border: 1px solid #e1e7de;
+    border-radius: 7px;
+
+    padding: 0 11px;
+
+    background: #fff;
+    color: #333f32;
+
+    font-size: 11px;
+    outline: none;
+}
+
+.stack-form textarea {
+    height: auto;
+    padding: 10px;
+    resize: vertical;
+}
+
+.form-row,
+.auth-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+}
+
+
+/* Input Focus */
+
+.stack-form input:focus,
+.stack-form select:focus,
+.stack-form textarea:focus,
+.auth-form input:focus {
+    border-color: #83a487;
+    box-shadow: 0 0 0 3px #eaf3e9;
+}
+
+.form-error {
+    margin: 0;
+
+    color: #b34942;
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   20. AUTHENTICATION PAGES
+========================================= */
+
+.auth-page {
+    min-height: 100vh;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    background: #fff;
+}
+
+
+/* Left Side - Artwork */
+
+.auth-art {
+    min-height: 100vh;
+
+    background: #244d36;
+
+    position: relative;
+    overflow: hidden;
+
+    padding:
+        clamp(55px, 9vw, 130px)
+        clamp(42px, 8vw, 108px);
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+}
+
+.auth-art:before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 85%,
+            #78965e55,
+            transparent 48%
+        ),
+        linear-gradient(
+            150deg,
+            #244d36,
+            #315e3d
+        );
+}
+
+.auth-art-copy {
+    position: relative;
+    z-index: 1;
+
+    max-width: 420px;
+}
+
+.eyebrow.light {
+    color: #c3d3bf;
+}
+
+.auth-art h1 {
+    font: 600 clamp(40px, 5.1vw, 67px)/1.04 Manrope, sans-serif;
+
+    letter-spacing: -3px;
+
+    margin: 21px 0 16px;
+}
+
+.auth-art h1 em {
+    font-weight: 500;
+    color: #d4aa77;
+}
+
+.auth-art p {
+    font-size: 13px;
+    line-height: 1.65;
+
+    color: #d2ddce;
+
+    max-width: 335px;
+}
+
+
+/* Decorative Field Lines */
+
+.field-lines {
+    position: absolute;
+
+    bottom: -95px;
+    left: -60px;
+    right: -60px;
+
+    height: 310px;
+
+    transform: rotate(-11deg);
+
+    border-top: 1px solid #ffffff1e;
+}
+
+.field-lines:before,
+.field-lines:after {
+    content: "";
+
+    position: absolute;
+    inset: 30px -30px;
+
+    border-top: 1px solid #ffffff1b;
+    border-bottom: 1px solid #ffffff1b;
+}
+
+.field-lines:after {
+    inset: 65px -20px;
+
+    border-top: 1px solid #ffffff18;
+    border-bottom: 1px solid #ffffff18;
+}
+
+
+/* Right Side - Auth Form */
+
+.auth-panel {
+    display: grid;
+    place-items: center;
+
+    padding: 55px 40px;
+}
+
+.auth-inner {
+    width: min(100%, 370px);
+}
+
+.auth-inner h2 {
+    font: 700 25px Manrope;
+
+    letter-spacing: -.9px;
+
+    margin: 9px 0 5px;
+}
+
+.auth-subtitle {
+    font-size: 11px;
+    color: #899287;
+
+    margin: 0 0 24px;
+}
+
+.auth-form {
+    gap: 14px;
+}
+
+.auth-form label {
+    font-size: 10px;
+}
+
+.auth-form input {
+    height: 42px;
+    font-size: 11px;
+}
+
+.auth-submit {
+    margin-top: 4px;
+
+    width: 100%;
+    height: 43px;
+
+    justify-content: space-between;
+    padding: 0 15px;
+}
+
+
+/* Auth Links */
+
+.auth-switch {
+    text-align: center;
+
+    font-size: 10px;
+    color: #7e897b;
+
+    margin-top: 21px;
+}
+
+.auth-switch a {
+    font-weight: 700;
+    color: var(--green);
+}
+
+.auth-note {
+    text-align: center;
+
+    font-size: 9px;
+    color: #a2aaa0;
+
+    margin-top: 28px;
+}
+
+.auth-mobile-brand {
+    display: none;
+}
+
+
+/* =========================================
+   21. DECORATIVE ELEMENT FIX
+========================================= */
+
+.field-lines {
+    pointer-events: none;
+}
+
+
+/* =========================================
+   22. RESPONSIVE DESIGN - TABLET
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .page-wrap {
+        padding: 30px 27px;
+    }
+
+    .equipment-grid,
+    .farmer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns:
+            minmax(0, 1.5fr)
+            minmax(220px, .8fr);
+    }
+
+    .auth-page {
+        grid-template-columns: .8fr 1fr;
+    }
+
+    .auth-art {
+        padding: 65px 45px;
+    }
+
+}
+
+
+/* =========================================
+   23. RESPONSIVE DESIGN - MOBILE
+========================================= */
+
+@media (max-width: 760px) {
+
+    /* Mobile Sidebar */
+
+    .sidebar {
+        position: sticky;
+
+        top: 0;
+        right: 0;
+        bottom: auto;
+
+        width: auto;
+        height: 59px;
+
+        padding: 0 15px;
+
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .brand {
+        font-size: 18px;
+        padding: 0;
+    }
+
+    .brand-mark {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand small,
+    .nav-caption,
+    .sidebar-foot {
+        display: none;
+    }
+
+    .main-nav {
+        display: flex;
+        gap: 2px;
+    }
+
+    .nav-link {
+        height: 36px;
+
+        padding: 0 9px;
+
+        font-size: 0;
+        gap: 0;
+    }
+
+    .nav-link span {
+        font-size: 16px;
+    }
+
+
+    /* Main Content */
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .page-wrap {
+        padding: 23px 16px 40px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .topbar h1 {
+        font-size: 22px;
+    }
+
+    .page-subtitle {
+        max-width: 310px;
+        line-height: 1.5;
+    }
+
+    .topbar > .button,
+    .topbar > div + button,
+    .topbar > div + .button {
+        height: 35px;
+
+        padding: 0 10px;
+
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+
+    /* Statistics */
+
+    .stats-grid {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px 10px;
+        min-height: 99px;
+    }
+
+    .stat-card-top {
+        font-size: 7px;
+        letter-spacing: .4px;
+    }
+
+    .stat-icon {
+        width: 23px;
+        height: 23px;
+    }
+
+    .stat-value {
+        font-size: 19px;
+    }
+
+    .stat-detail {
+        font-size: 8px;
+    }
+
+
+    /* Dashboard */
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bookings-card {
+        min-height: 220px;
+    }
+
+    .fleet-card {
+        min-height: auto;
+    }
+
+
+    /* Season Banner */
+
+    .season-banner {
+        align-items: flex-start;
+        flex-wrap: wrap;
+
+        padding: 18px;
+    }
+
+    .season-icon {
+        width: 33px;
+        height: 33px;
+        font-size: 17px;
+    }
+
+    .season-banner > div:nth-child(2) {
+        flex: 1;
+    }
+
+    .season-banner h2 {
+        font-size: 14px;
+        line-height: 1.35;
+    }
+
+    .season-banner p {
+        line-height: 1.5;
+    }
+
+    .season-banner .button {
+        margin: 0 0 0 48px;
+        height: 34px;
+    }
+
+
+    /* Cards */
+
+    .equipment-grid,
+    .farmer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .equipment-photo {
+        height: 118px;
+    }
+
+
+    /* Authentication */
+
+    .auth-page {
+        grid-template-columns: 1fr;
+        min-height: 100vh;
+    }
+
+    .auth-art {
+        display: none;
+    }
+
+    .auth-panel {
+        padding: 36px 24px;
+    }
+
+    .auth-mobile-brand {
+        display: block;
+
+        font: 800 18px Manrope;
+
+        color: var(--green);
+
+        margin-bottom: 48px;
+    }
+
+    .auth-inner h2 {
+        font-size: 23px;
+    }
+
+    .auth-form {
+        gap: 13px;
+    }
+
+
+    /* Modal and Forms */
+
+    .modal {
+        padding: 19px;
+    }
+
+    .form-row {
+        gap: 8px;
+    }
+
+    .table-scroll table {
+        min-width: 650px;
+    }
+
+}
+
+
+/* =========================================
+   24. RESPONSIVE DESIGN - SMALL MOBILE
+========================================= */
+
+@media (max-width: 390px) {
+
+    .nav-link {
+        padding: 0 6px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        min-height: 85px;
+    }
+
+    .topbar {
+        flex-direction: column;
+    }
+
+    .auth-split {
+        grid-template-columns: 1fr;
+    }
+
+}
+    

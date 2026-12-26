@@ -1,0 +1,6 @@
+.git
+legacy
+node_modules
+.next
+inventory_hackathon_backup.sql
+.env
