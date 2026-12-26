@@ -1,0 +1,16 @@
+.app-shell:has(.dashboard-layout) > .sidebar {
+  display: none;
+}
+
+.app-shell:has(.dashboard-layout) > .main-content {
+  width: 100%;
+  min-height: 100vh;
+  margin-left: 0;
+}
+
+.dashboard-layout,
+.dashboard-main {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+}
