@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { FarmerForm } from "@/components/farmer-form";
 
 export default async function FarmersPage() {
 
@@ -9,7 +10,7 @@ export default async function FarmersPage() {
     const user = await getSession();
 
     if (!user) {
-        redirect("/login");
+        redirect("/sign-in");
     }
 
     // 2. Fetch farmers' information from PostgreSQL
@@ -105,6 +106,8 @@ export default async function FarmersPage() {
                     </p>
 
                 </div>
+
+                {user.role !== "farmer" && <FarmerForm />}
 
             </header>
 

@@ -24,15 +24,7 @@ export async function GET() {
 
     // Step 3: Fetch equipment from PostgreSQL
     const result = await query(`
-        SELECT
-            id,
-            name,
-            category,
-            model,
-            description,
-            daily_rate,
-            status,
-            location
+        SELECT *
 
         FROM equipment
 
@@ -70,15 +62,14 @@ export async function POST(request: Request) {
 
     const category = String(body.category ?? "").trim();
 
-    const dailyRate = Number(body.dailyRate);
+    const dailyRate = Number(body.dailyRate || 0);
 
 
     // Step 5: Validate input
     if (
         !name ||
         !category ||
-        !Number.isFinite(dailyRate) ||
-        dailyRate < 0
+        !Number.isFinite(dailyRate) || dailyRate < 0
     ) {
         return NextResponse.json(
             {
@@ -99,10 +90,13 @@ export async function POST(request: Request) {
                 model,
                 description,
                 daily_rate,
+                hourly_rate,
+                acre_rate,
+                deposit_amount,
                 location
             )
 
-            VALUES ($1, $2, $3, $4, $5, $6)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 
             RETURNING *
         `,
@@ -112,6 +106,9 @@ export async function POST(request: Request) {
             String(body.model ?? ""),
             String(body.description ?? ""),
             dailyRate,
+            Number(body.hourlyRate || (/tractor|rotavator/i.test(category) ? 1000 : 0)),
+            Number(body.acreRate || (/combine/i.test(category) ? 2000 : /seed|reaper/i.test(category) ? 900 : 0)),
+            /tool|pump|sprayer/i.test(category) ? Number(body.depositAmount || 1000) : 0,
             String(body.location ?? "")
         ]
     );
@@ -122,4 +119,15 @@ export async function POST(request: Request) {
         result.rows[0],
         { status: 201 }
     );
+}
+
+export async function PATCH(request: Request) {
+  const user = await getSession();
+  if (!user || user.role === "farmer") return NextResponse.json({ error: "Staff access required." }, { status: 403 });
+  const body = await request.json().catch(() => null);
+  const id = Number(body?.id);
+  const status = String(body?.status ?? "");
+  if (!id || !["available", "working", "maintenance", "unavailable"].includes(status)) return NextResponse.json({ error: "Choose a valid machine status." }, { status: 400 });
+  await query("UPDATE equipment SET status=$2 WHERE id=$1", [id, status]);
+  return NextResponse.json({ ok: true });
 }

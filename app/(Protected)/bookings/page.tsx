@@ -11,7 +11,7 @@ export default async function BookingsPage() {
     const user = await getSession();
 
     if (!user) {
-        redirect("/login");
+        redirect("/sign-in");
     }
 
     // 2. Filter bookings if the logged-in user is a farmer
@@ -26,7 +26,7 @@ export default async function BookingsPage() {
             : [];
 
     // 3. Fetch bookings, equipment and farmers from database
-    const [bookings, equipment, farmers] = await Promise.all([
+    const [bookings, equipment, farmers, fields] = await Promise.all([
 
         // Fetch all relevant booking details
         query<{
@@ -66,7 +66,10 @@ export default async function BookingsPage() {
         query<{
             id: string;
             name: string;
+            category: string;
             daily_rate: string;
+            hourly_rate: string;
+            acre_rate: string;
             status: string;
         }>(
             `
@@ -74,6 +77,9 @@ export default async function BookingsPage() {
                 id,
                 name,
                 daily_rate,
+                hourly_rate,
+                acre_rate,
+                category,
                 status
             FROM equipment
             ORDER BY name
@@ -98,6 +104,11 @@ export default async function BookingsPage() {
                 ON u.id = f.user_id
             ORDER BY name
             `
+        )
+
+        ,query<{ id: string; name: string; farmer_id: string; area_acres: string; village: string }>(
+            `SELECT id,name,farmer_id,area_acres,village FROM fields ${user.role === "farmer" ? "WHERE farmer_id=$1" : ""} ORDER BY name`,
+            user.role === "farmer" ? [user.farmer_id] : []
         )
 
     ]);
@@ -135,6 +146,7 @@ export default async function BookingsPage() {
                 <BookingForm
                     equipment={equipment.rows}
                     farmers={farmers.rows}
+                    fields={fields.rows}
                     ownFarmerId={
                         user.role === "farmer"
                             ? user.farmer_id

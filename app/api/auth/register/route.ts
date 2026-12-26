@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSession, hashPassword, validPassword } from "@/lib/auth";
 import { pool } from "@/lib/db";
 
-const roles = new Set(["farmer", "owner", "staff"]);
+const roles = new Set(["farmer", "owner", "admin", "staff"]);
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -56,15 +56,17 @@ export async function POST(request: NextRequest) {
     userId = user.rows[0].id;
 
     if (role === "farmer") {
-      await client.query(
-        `INSERT INTO farmers (user_id, phone, village, farm_name)
-         VALUES ($1, $2, $3, $4)`,
-        [userId, phone, village, businessName],
-      );
+      const existing = await client.query<{ id: string; user_id: string | null }>("SELECT id,user_id FROM farmers WHERE phone=$1 ORDER BY id LIMIT 1 FOR UPDATE", [phone]);
+      if (existing.rows[0]?.user_id) throw new Error("An account is already linked to that farmer phone number.");
+      if (existing.rows[0]) await client.query("UPDATE farmers SET user_id=$1,village=COALESCE(NULLIF($2,''),village),farm_name=COALESCE(NULLIF($3,''),farm_name) WHERE id=$4", [userId, village, businessName, existing.rows[0].id]);
+      else await client.query("INSERT INTO farmers (user_id,phone,village,farm_name) VALUES ($1,$2,$3,$4)", [userId, phone, village, businessName]);
+    } else if (role === "staff") {
+      await client.query("UPDATE workers SET user_id=$1 WHERE phone=$2 AND user_id IS NULL", [userId, phone]);
     }
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
+    if (error instanceof Error && error.message.includes("already linked")) return NextResponse.json({ error: error.message }, { status: 409 });
     if ((error as { code?: string }).code === "23505") {
       return NextResponse.json(
         { error: "An account already exists with that email or phone number." },

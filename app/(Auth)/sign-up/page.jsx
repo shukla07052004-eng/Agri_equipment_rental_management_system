@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 function SignUpContent() {
   const searchParams = useSearchParams();
   const requestedRole = searchParams.get("role");
-  const role = ["farmer", "owner", "worker"].includes(requestedRole) ? requestedRole : "farmer";
+  const role = ["farmer", "admin", "owner", "worker"].includes(requestedRole) ? requestedRole : "farmer";
   return (
     <div className="auth-inner">
       {/* Mobile Branding */}
@@ -20,7 +20,7 @@ function SignUpContent() {
         JOIN THE COMMUNITY
       </span>
 
-      <h1>{`Create your ${role || "farmer"} account`}</h1>
+      <h1>{`Create your ${role === "admin" || role === "owner" ? "equipment owner" : role} account`}</h1>
 
       <p className="auth-subtitle">
         A few details to get your farm set up.

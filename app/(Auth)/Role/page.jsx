@@ -19,10 +19,10 @@ export default function SelectRolePage() {
             description: "Rent equipment and manage your fields.",
         },
         {
-            id: "owner",
+            id: "admin",
             icon: "🚜",
-            title: "Equipment Owner",
-            description: "List equipment and manage rental bookings.",
+            title: "Equipment Owner / Admin",
+            description: "Manage equipment, bookings, operations, and reports.",
         },
         {
             id: "worker",
@@ -111,7 +111,7 @@ export default function SelectRolePage() {
 
                 <p className="text-center text-sm text-gray-500 mt-6">
                     Already have an account?{" "}
-                    <a href="/login" className="text-green-700 font-semibold">
+                    <a href="/sign-in" className="text-green-700 font-semibold">
                         Login
                     </a>
                 </p>
