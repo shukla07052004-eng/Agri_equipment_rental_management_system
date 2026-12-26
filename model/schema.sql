@@ -17,6 +17,15 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE sessions (
+    token_hash CHAR(64) PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_sessions_user ON sessions(user_id);
+
 -- 2. FARMER PROFILES
 CREATE TABLE farmer_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -237,3 +246,5 @@ CREATE INDEX idx_booking_items_booking ON booking_items(booking_id);
 CREATE INDEX idx_jobs_booking ON jobs(booking_id);
 CREATE INDEX idx_payments_booking ON payments(booking_id);
 CREATE INDEX idx_notifications_user ON notifications(user_id);
+
+SELECT * FROM users

@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   }
 
   // Create user session
-  await createSession(Number(user.id));
+  await createSession(user.id);
 
   // Return success response
   return NextResponse.json({

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+type AccountRole = "farmer" | "owner" | "worker" | "staff";
+
+export function AuthForm({ mode, selectedRole = "farmer" }: { mode: "login" | "register"; selectedRole?: AccountRole | null }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -20,6 +22,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     const data = Object.fromEntries(
       new FormData(event.currentTarget).entries()
     );
+      if (register) data.role = selectedRole ?? "farmer";
 
     try {
       // Send form data to the login or register API
@@ -69,6 +72,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </label>
       )}
 
+      {register && <input type="hidden" name="role" value={selectedRole ?? "farmer"} />}
+
       {/* Email address */}
       <label>
         Email address
@@ -90,6 +95,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               name="phone"
               placeholder="+91 98765 43210"
               autoComplete="tel"
+            required
             />
           </label>
 
@@ -103,10 +109,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </label>
 
             <label>
-              Farm name
+              Farm / business name
               <input
                 name="farmName"
-                placeholder="Your farm"
+                placeholder="Your farm or business"
               />
             </label>
           </div>
@@ -147,7 +153,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         {busy
           ? "Please wait…"
           : register
-            ? "Create farmer account"
+            ? `Create ${selectedRole ?? "farmer"} account`
             : "Sign in"}
 
         <span>→</span>

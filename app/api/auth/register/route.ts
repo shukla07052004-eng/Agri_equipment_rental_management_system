@@ -1,145 +1,91 @@
-
 import { NextRequest, NextResponse } from "next/server";
-import {
-  createSession,
-  hashPassword,
-  validPassword,
-} from "@/lib/auth";
+import { createSession, hashPassword, validPassword } from "@/lib/auth";
 import { pool } from "@/lib/db";
 
+const roles = new Set(["farmer", "owner", "staff"]);
 
 export async function POST(request: NextRequest) {
-  // Get request body
-  const Url = request.nextUrl
   const body = await request.json().catch(() => null);
-  const role =
-        Url.searchParams.get("role");
-
-  // Validate request data
-  if (!body || typeof body !== "object") {
-    return NextResponse.json(
-      { error: "Invalid form data." },
-      { status: 400 }
-    );
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid form data." }, { status: 400 });
   }
 
-  // Extract form fields
   const fullName = String(body.fullName ?? "").trim();
-
-  const email = String(body.email ?? "")
-    .trim()
-    .toLowerCase();
-
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const phone = String(body.phone ?? "").trim();
   const password = String(body.password ?? "");
+  const requestedRole = String(
+    body.role ?? request.nextUrl.searchParams.get("role") ?? "farmer",
+  ).trim().toLowerCase();
+  const role = requestedRole === "worker" ? "staff" : requestedRole;
+  const village = String(body.village ?? "").trim();
+  const businessName = String(body.farmName ?? "").trim();
 
-  // Validate name and email
-  if (
-    !fullName ||
-    !/^\S+@\S+\.\S+$/.test(email)
-  ) {
+  if (!fullName || !/^\S+@\S+\.\S+$/.test(email)) {
     return NextResponse.json(
       { error: "Enter your name and a valid email." },
-      { status: 400 }
+      { status: 400 },
     );
   }
-
-  // Validate password strength
+  if (!phone || phone.length > 20) {
+    return NextResponse.json(
+      { error: "Enter a valid phone number (up to 20 characters)." },
+      { status: 400 },
+    );
+  }
+  if (!roles.has(role)) {
+    return NextResponse.json({ error: "Choose a valid account role." }, { status: 400 });
+  }
   if (!validPassword(password)) {
     return NextResponse.json(
-      {
-        error:
-          "Use 9+ characters with uppercase, lowercase, and a symbol.",
-      },
-      { status: 400 }
+      { error: "Use 9+ characters with uppercase, lowercase, and a symbol." },
+      { status: 400 },
     );
   }
 
-  // Connect to database
   const client = await pool.connect();
-
-  let userId: number;
-
+  let userId: string;
   try {
-    // Start database transaction
     await client.query("BEGIN");
-
-    // Create user account
     const user = await client.query<{ id: string }>(
-      `INSERT INTO users
-        (full_name, email, password_hash, role)
-       VALUES ($1, $2, $3, '$4')
-       RETURNING *`,
-      [
-        fullName,
-        email,
-        hashPassword(password),
-        role,
-      ]
+      `INSERT INTO users (full_name, email, phone, password_hash, role)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id`,
+      [fullName, email, phone, hashPassword(password), role],
     );
+    userId = user.rows[0].id;
 
-    userId = Number(user.rows[0].id);
-
-    // Create farmer profile
-    await client.query(
-      `INSERT INTO farmers
-        (user_id, phone, village, farm_name)
-       VALUES ($1, $2, $3, $4)`,
-      [
-        userId,
-        String(body.phone ?? "").trim(),
-        String(body.village ?? "").trim(),
-        String(body.farmName ?? "").trim(),
-      ]
-    );
-
-    // Save database changes
-    await client.query("COMMIT");
-
-    return NextResponse.json(
-        {
-          error:
-            "farmer details saved successfully",
-          data:user  
-        },
-        { status: 409 }
-      );
-
-  } catch (error) {
-    // Undo database changes if something fails
-    await client.query("ROLLBACK");
-
-    // Handle duplicate email
-    if (
-      (error as { code?: string }).code === "23505"
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "An account already exists for this email.",
-        },
-        { status: 409 }
+    if (role === "farmer") {
+      await client.query(
+        `INSERT INTO farmers (user_id, phone, village, farm_name)
+         VALUES ($1, $2, $3, $4)`,
+        [userId, phone, village, businessName],
       );
     }
-
-    // Handle other registration errors
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if ((error as { code?: string }).code === "23505") {
+      return NextResponse.json(
+        { error: "An account already exists with that email or phone number." },
+        { status: 409 },
+      );
+    }
     console.error("Registration failed", error);
-
-    return NextResponse.json(
-      { error: "Could not create the account." },
-      { status: 500 },
-    );
-
+    return NextResponse.json({ error: "Could not create the account." }, { status: 500 });
   } finally {
-    // Release database connection
     client.release();
   }
 
-  // Create login session
-  await createSession(userId!);
+  try {
+    await createSession(userId);
+  } catch (error) {
+    console.error("Could not create registration session", error);
+    return NextResponse.json(
+      { error: "Account created. Please sign in to continue." },
+      { status: 201 },
+    );
+  }
 
-  // Return successful response
-  return NextResponse.json(
-    { ok: true },
-    { status: 201 }
-  );
+  return NextResponse.json({ ok: true, role }, { status: 201 });
 }

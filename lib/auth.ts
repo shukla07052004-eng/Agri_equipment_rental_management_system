@@ -9,7 +9,7 @@ export type SessionUser = {
   id: string;
   full_name: string;
   email: string;
-  role: "admin" | "staff" | "farmer";
+  role: "admin" | "owner" | "staff" | "farmer";
   farmer_id: string | null;
 };
 
@@ -30,7 +30,7 @@ export function validPassword(password: string) {
   return password.length >= 9 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /[^A-Za-z0-9]/.test(password);
 }
 
-export async function createSession(userId: number) {
+export async function createSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const expiresAt = new Date(Date.now() + WEEK);

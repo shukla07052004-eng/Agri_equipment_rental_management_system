@@ -8,16 +8,7 @@ export default function SelectRolePage() {
 
     function handleContinue() {
         if (!role) return;
-
-        fetch(`/api/auth/register?role=${role}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(role),
-        });
-
-        router.push(`/sign-up`);
+        router.push(`/sign-up?role=${encodeURIComponent(role)}`);
     }
 
     const roles = [
