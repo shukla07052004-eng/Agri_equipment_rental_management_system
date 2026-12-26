@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   const phone = String(body.phone ?? "").trim();
   const password = String(body.password ?? "");
   const requestedRole = String(
-    body.role ?? request.nextUrl.searchParams.get("role") ?? "farmer",
+    body.role ?? request.nextUrl.searchParams.get("role") ?? "",
   ).trim().toLowerCase();
   const role = requestedRole === "worker" ? "staff" : requestedRole;
   const village = String(body.village ?? "").trim();

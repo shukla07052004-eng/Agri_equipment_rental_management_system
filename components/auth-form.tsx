@@ -22,7 +22,7 @@ export function AuthForm({ mode, selectedRole = "farmer" }: { mode: "login" | "r
     const data = Object.fromEntries(
       new FormData(event.currentTarget).entries()
     );
-      if (register) data.role = selectedRole ?? "farmer";
+      if (register && selectedRole) data.role = selectedRole;
 
     try {
       // Send form data to the login or register API
@@ -47,7 +47,13 @@ export function AuthForm({ mode, selectedRole = "farmer" }: { mode: "login" | "r
       }
 
       // Redirect after successful authentication
-      router.push("/dashboard");
+      const role = result.role as AccountRole | undefined;
+      const dashboard = role === "admin" || role === "owner"
+        ? "/dashboard/admin"
+        : role === "staff" || role === "worker"
+          ? "/dashboard/worker"
+          : "/dashboard/farmer";
+      router.push(dashboard);
       router.refresh();
 
     } catch {
