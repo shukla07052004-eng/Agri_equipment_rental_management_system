@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { pool, query } from "@/lib/db";
+import { notifyDemoUpdate } from "@/lib/notification";
 
 export async function GET() {
   const user = await getSession();
@@ -70,7 +71,10 @@ export async function POST(request: Request) {
       );
     }
     await client.query("COMMIT");
-    return NextResponse.json({ id: created.rows[0].id }, { status: 201 });
+    const whatsapp = await notifyDemoUpdate(
+      `Dharti: ${equipment.rows[0].name} ${breakdown ? "reported as broken down" : "maintenance scheduled"} for ${scheduledDate}.`,
+    );
+    return NextResponse.json({ id: created.rows[0].id, ...whatsapp }, { status: 201 });
   } catch (error) {
     await client.query("ROLLBACK");
     return NextResponse.json(
@@ -93,7 +97,7 @@ export async function PATCH(request: Request) {
   try {
     await client.query("BEGIN");
     const task = await client.query(
-      "SELECT m.equipment_id,m.part_id,e.engine_hours,e.service_interval_hours FROM maintenance m JOIN equipment e ON e.id=m.equipment_id WHERE m.id=$1 FOR UPDATE OF m,e",
+      "SELECT m.equipment_id,m.part_id,e.name,e.engine_hours,e.service_interval_hours FROM maintenance m JOIN equipment e ON e.id=m.equipment_id WHERE m.id=$1 FOR UPDATE OF m,e",
       [id],
     );
     if (!task.rows[0]) throw new Error("Maintenance record not found.");
@@ -131,7 +135,10 @@ export async function PATCH(request: Request) {
       ]);
     } else throw new Error("Choose complete or breakdown.");
     await client.query("COMMIT");
-    return NextResponse.json({ ok: true });
+    const whatsapp = await notifyDemoUpdate(
+      `Dharti: ${task.rows[0].name} maintenance ${body.action === "complete" ? "completed" : "marked as breakdown"}.`,
+    );
+    return NextResponse.json({ ok: true, ...whatsapp });
   } catch (error) {
     await client.query("ROLLBACK");
     return NextResponse.json(

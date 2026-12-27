@@ -188,8 +188,7 @@ export function FarmerPortal({ name }) {
           </div>
         </div>
         <p className="mt-5 text-xs text-slate-400">
-          Fields are saved in acres so you only enter farm size once. Hindi reminders stay in your account;
-          WhatsApp is not connected.
+          Fields are saved in acres so you only enter farm size once. Reminders stay in your account.
         </p>
       </div>
     </main>

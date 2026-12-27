@@ -1,47 +1,35 @@
-# WhatsApp integration
+# Dharti Meta WhatsApp Cloud API
 
-This project uses the existing Twilio WhatsApp connection. Keep credentials on the server; the browser must call the app API and must never create a Twilio client.
+All notifications use the single verified recipient in `WHATSAPP_ADMIN_PHONE`. Booking creation, review, scheduling, jobs, payments and maintenance call the shared Cloud API sender after saving changes. Farmer phone numbers remain in PostgreSQL and are not used as demo destinations. Sending failures do not roll back saved changes.
 
-## Existing integration points
+## Set up Meta
 
-- `lib/sendWhatsapp.ts` validates the recipient and sender, then calls Twilio.
-- `lib/notification.ts` builds Hindi booking approval and rejection messages.
-- `app/api/bookings/route.ts` calls those helpers after the booking transaction commits. A provider failure does not undo the booking update; the response includes `whatsappSent: false` and the server logs the provider error.
-- `app/api/whatsapp/send/route.ts` is the authenticated endpoint for an admin, owner, or staff member to send a manually composed message.
-
-## Server configuration
-
-Add these values to the local `.env` file and to the deployment's server environment. Do not commit real credentials or send them in chat.
+1. Open [Meta for Developers](https://developers.facebook.com/) and log in with your Meta account. Create an app named **Dharti WhatsApp**.
+2. Select the WhatsApp business messaging use case, or add the WhatsApp product in the app dashboard. Connect or create a Business Portfolio if prompted.
+3. Open **WhatsApp → API Setup**. Select the provided test phone number. Copy the **Phone Number ID**, **WhatsApp Business Account ID**, and temporary access token.
+4. Add your personal WhatsApp number as a test recipient and complete Meta's verification prompt. Use that number in `WHATSAPP_ADMIN_PHONE`.
+5. Put the values in your local `.env` and restart the app.
 
 ```dotenv
-TWILIO_ACCOUNT_SID=AC...
-TWILIO_AUTH_TOKEN=...
-TWILIO_WHATSAPP_NUMBER=+14155238886
+META_WHATSAPP_ACCESS_TOKEN=your_temporary_token
+META_WHATSAPP_PHONE_NUMBER_ID=your_phone_number_id
+META_WHATSAPP_BUSINESS_ACCOUNT_ID=your_business_account_id
+META_GRAPH_API_VERSION=v27.0
+WHATSAPP_ADMIN_PHONE=+919876543210
 ```
 
-`TWILIO_WHATSAPP_NUMBER` may also include the `whatsapp:` prefix. Farmer phone numbers must be in international format, such as `+919876543210`. Restart the Next.js server after changing environment variables.
+The business account ID is recorded for setup reference. Sending uses the phone number ID and token. Keep the token on the server and do not commit `.env`. Temporary tokens expire, so refresh the token in the dashboard when needed.
 
-## Booking messages
+## First test
 
-When staff approves or rejects a pending booking, the API first saves the status and the in-app notification in PostgreSQL. It then calls `notifyBookingConfirmed` or `notifyBookingRejected`. Approval messages include the farmer, machine, booking date, amount, and booking number. Rejection messages include the farmer, machine, date, and booking number.
+Sign in as staff or admin, open **Operations**, and click **Send WhatsApp test to registered number**. This sends Meta's `hello_world` test template. You can also use the Send message control in Meta's API Setup page. Check the recipient's WhatsApp inbox.
 
-The endpoint response is still successful when PostgreSQL has saved the decision but Twilio cannot deliver the message. In that case, check the server log and Twilio configuration; do not repeat the booking decision. The booking review guard prevents a second review of the same request.
+For ordinary booking alerts, send a message from the recipient's WhatsApp account to the test number first. Free-form messages require an open 24-hour customer service window. Outside that window, configure an approved template with one body text parameter using `META_WHATSAPP_TEMPLATE_NAME` and `META_WHATSAPP_TEMPLATE_LANGUAGE`. Without one, the app reports the window error and keeps the booking saved. The default test template cannot carry booking details.
 
-## Manual send API
+Meta's test number sends only to recipients added and verified in API Setup. An accepted API response does not guarantee delivery. Check the Meta dashboard for delivery status. No inbound webhook is configured in this project.
 
-`POST /api/whatsapp/send` requires a signed-in admin, owner, or staff session and JSON with `phone` and `message`:
+## Manual API
 
-```json
-{
-  "phone": "+919876543210",
-  "message": "Namaste, aapki booking ki jankari yahan hai."
-}
-```
+Signed-in staff, owners and admins can POST `{"message":"Dharti update"}` to `/api/whatsapp/send`. The destination always comes from the server configuration. POST `{"mode":"test_template"}` to send the test template.
 
-The endpoint returns a Twilio message SID and status on success. It returns `400` for missing/invalid message details, `403` when the session lacks a permitted role, and `502` when the provider call fails.
-
-## Safe verification
-
-Use a Twilio sandbox or approved test sender and a number that has opted in. First verify the configured sender with Twilio, then test the manual endpoint with a staff session. For booking-triggered verification, create a test booking and approve or reject it; confirm the booking status and in-app notification even if delivery fails. Never run a send test with an unconsenting farmer's number.
-
-The booking approval/rejection events are wired here. If WhatsApp messages are later needed for job completion, tool returns, payment reminders, or breakdowns, add small message helpers in `lib/notification.ts` and call them after the relevant database transaction commits in the matching API route.
+See the [official Cloud API overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).

@@ -8,7 +8,7 @@ export function BookingReviewActions({
   onReviewed,
 }: {
   bookingId: string | number;
-  onReviewed?: (action: "approve" | "reject") => void;
+  onReviewed?: (action: "approve" | "reject", whatsappError?: string) => void;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export function BookingReviewActions({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not review booking.");
       router.refresh();
-      onReviewed?.(action);
+      onReviewed?.(action, result.whatsappError);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not review booking.");
     } finally {

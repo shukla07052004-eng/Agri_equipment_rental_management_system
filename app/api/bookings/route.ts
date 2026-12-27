@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { pool, query } from "@/lib/db";
-import { notifyBookingConfirmed, notifyBookingRejected } from "@/lib/notification";
+import { notifyBookingConfirmed, notifyBookingRejected, notifyAdminNewBookings, notifyDemoUpdate } from "@/lib/notification";
 
 export async function GET() {
   const user = await getSession();
@@ -133,7 +133,31 @@ export async function POST(request: Request) {
       result.push(row.rows[0]);
     }
     await client.query("COMMIT");
-    return NextResponse.json(result.length === 1 ? result[0] : result, { status: 201 });
+    let adminWhatsAppSent = false;
+    try {
+      const orders = await client.query(
+        `SELECT b.booking_no,f.farm_name,COALESCE(u.full_name,f.farm_name) farmer_name,e.name equipment_name,
+                TO_CHAR(b.start_date,'DD Mon YYYY') booking_date,b.total_amount
+         FROM bookings b JOIN farmers f ON f.id=b.farmer_id JOIN equipment e ON e.id=b.equipment_id
+         LEFT JOIN users u ON u.id=f.user_id WHERE b.id=ANY($1::bigint[]) ORDER BY b.id`,
+        [result.map((booking) => booking.id)],
+      );
+      await notifyAdminNewBookings(
+        orders.rows.map((booking) => ({
+          bookingId: booking.booking_no,
+          farmerName: booking.farmer_name,
+          equipmentName: booking.equipment_name,
+          bookingDate: booking.booking_date,
+          amount: Number(booking.total_amount),
+        })),
+      );
+      adminWhatsAppSent = true;
+    } catch (error) {
+      console.error("WhatsApp order alert failed:", error);
+    }
+    const response = NextResponse.json(result.length === 1 ? result[0] : result, { status: 201 });
+    response.headers.set("x-whatsapp-admin-sent", String(adminWhatsAppSent));
+    return response;
   } catch (error) {
     await client.query("ROLLBACK");
     return NextResponse.json(
@@ -161,7 +185,7 @@ export async function PATCH(request: Request) {
       await client.query("BEGIN");
       const result = await client.query(
         `SELECT b.status,b.booking_no,b.farmer_id,b.total_amount,
-                e.name equipment_name,f.user_id,f.phone,
+                e.name equipment_name,f.user_id,
                 COALESCE(u.full_name,f.farm_name) farmer_name,
                 TO_CHAR(b.start_date,'DD Mon YYYY') booking_date
          FROM bookings b
@@ -187,23 +211,24 @@ export async function PATCH(request: Request) {
         [booking.user_id, booking.farmer_id, title, message],
       );
       await client.query("COMMIT");
-      let whatsappSent = false;
+      let adminWhatsAppSent = false;
+      let whatsappError: string | undefined;
       try {
         const details = {
-          phone: booking.phone,
+          bookingId: booking.booking_no,
           farmerName: booking.farmer_name,
           equipmentName: booking.equipment_name,
           bookingDate: booking.booking_date,
-          bookingId: booking.booking_no,
+          amount: Number(booking.total_amount),
         };
-        if (action === "approve")
-          await notifyBookingConfirmed({ ...details, amount: Number(booking.total_amount) });
+        if (status === "confirmed") await notifyBookingConfirmed(details);
         else await notifyBookingRejected(details);
-        whatsappSent = true;
+        adminWhatsAppSent = true;
       } catch (error) {
-        console.error("WhatsApp notification failed:", error);
+        whatsappError = error instanceof Error ? error.message : "WhatsApp send failed.";
+        console.error("WhatsApp admin status alert failed:", whatsappError);
       }
-      return NextResponse.json({ ok: true, status, whatsappSent });
+      return NextResponse.json({ ok: true, status, adminWhatsAppSent, whatsappError });
     } catch (error) {
       await client.query("ROLLBACK");
       return NextResponse.json(
@@ -234,7 +259,7 @@ export async function PATCH(request: Request) {
     const isTool = /tool|pump|sprayer/i.test(booking.category);
     if (!operatorId && !isTool) throw new Error("Assign an operator to field equipment.");
     const assignedEquipment = equipmentId || Number(booking.equipment_id);
-    const machine = await client.query("SELECT category,status FROM equipment WHERE id=$1 FOR UPDATE", [
+    const machine = await client.query("SELECT name,category,status FROM equipment WHERE id=$1 FOR UPDATE", [
       assignedEquipment,
     ]);
     if (!machine.rows[0] || !["available", "working"].includes(machine.rows[0].status))
@@ -300,7 +325,10 @@ export async function PATCH(request: Request) {
       [bookingId, operatorId],
     );
     await client.query("COMMIT");
-    return NextResponse.json({ ok: true });
+    const whatsapp = await notifyDemoUpdate(
+      `Dharti booking ${booking.booking_no} scheduled. Equipment: ${machine.rows[0].name}. Date: ${startDate} at ${startTime}.`,
+    );
+    return NextResponse.json({ ok: true, ...whatsapp });
   } catch (error) {
     await client.query("ROLLBACK");
     return NextResponse.json(

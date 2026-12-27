@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { WorkerCreateForm } from "@/components/worker-create-form";
 import { BookingReviewActions } from "@/components/booking-review-actions";
+import { WhatsAppDemoTest } from "@/components/whatsapp-demo-test";
 
 type OperationData = {
   bookings: any[];
@@ -84,7 +85,9 @@ export function OperationsWorkbench() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save.");
-      setNotice(done);
+      setNotice(result.adminWhatsAppSent === false
+        ? `Saved. WhatsApp alert failed. ${result.whatsappError || "Check Meta configuration."}`
+        : done);
       await refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not save.");
@@ -140,9 +143,10 @@ export function OperationsWorkbench() {
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Dispatch and close jobs</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Fair queue, operator handoff, field record and collections. WhatsApp is not connected.
+            Fair queue, operator handoff, field record and collections.
           </p>
         </header>
+        <WhatsAppDemoTest />
         {error && (
           <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
             {error}
@@ -214,9 +218,11 @@ export function OperationsWorkbench() {
                           </p>
                           <BookingReviewActions
                             bookingId={booking.id}
-                            onReviewed={(action) => {
+                            onReviewed={(action, whatsappError) => {
                               setNotice(
-                                action === "approve"
+                                whatsappError
+                                  ? `Booking reviewed. WhatsApp alert failed. ${whatsappError}`
+                                  : action === "approve"
                                   ? "Booking approved for allocation."
                                   : "Booking rejected.",
                               );

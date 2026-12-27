@@ -29,6 +29,7 @@ export function BookingForm({
   // Manage modal, error, and loading states
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
   const router = useRouter();
@@ -66,6 +67,11 @@ export function BookingForm({
     }
 
     // Close modal and refresh the page after success
+    setNotice(
+      response.headers.get("x-whatsapp-admin-sent") === "true"
+        ? "Booking saved. Meta accepted the WhatsApp alert for delivery."
+        : "Booking saved, but the WhatsApp alert failed. Check the server terminal and Meta configuration.",
+    );
     setOpen(false);
     setBusy(false);
 
@@ -81,6 +87,11 @@ export function BookingForm({
       <button className="button button-primary" onClick={() => setOpen(true)}>
         ＋ New booking
       </button>
+      {notice && (
+        <p className={notice.includes("failed") ? "form-error" : "page-subtitle"} role="status">
+          {notice}
+        </p>
+      )}
 
       {/* Booking modal */}
       {open && (

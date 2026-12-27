@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { pool, query } from "@/lib/db";
+import { notifyDemoUpdate } from "@/lib/notification";
 
 export async function GET() {
   const user = await getSession();
@@ -36,12 +37,14 @@ export async function PATCH(request: Request) {
   if (action === "confirm") {
     const confirmed = await query(
       `UPDATE jobs j SET farmer_confirmed=TRUE,farmer_confirmed_at=NOW()
-      FROM bookings b WHERE j.booking_id=b.id AND j.id=$1 AND b.farmer_id=$2 AND j.status='completed' RETURNING j.id`,
+       FROM bookings b WHERE j.booking_id=b.id AND j.id=$1 AND b.farmer_id=$2 AND j.status='completed'
+       AND NOT COALESCE(j.farmer_confirmed,FALSE) RETURNING j.id,b.booking_no`,
       [jobId, user.farmer_id],
     );
-    return confirmed.rowCount
-      ? NextResponse.json({ ok: true })
-      : NextResponse.json({ error: "This completed job is not assigned to your account." }, { status: 403 });
+    if (!confirmed.rowCount)
+      return NextResponse.json({ error: "Job is unavailable or already confirmed." }, { status: 403 });
+    const whatsapp = await notifyDemoUpdate(`Dharti job ${confirmed.rows[0].booking_no}: completion confirmed by farmer.`);
+    return NextResponse.json({ ok: true, ...whatsapp });
   }
   if (user.role === "farmer")
     return NextResponse.json({ error: "Operator access required." }, { status: 403 });
@@ -193,7 +196,13 @@ export async function PATCH(request: Request) {
         );
     } else throw new Error("Choose start, complete or return-tool.");
     await client.query("COMMIT");
-    return NextResponse.json({ ok: true });
+    const changed = job.status !== (action === "start" ? "in_progress" : "completed");
+    const whatsapp = changed
+      ? await notifyDemoUpdate(
+          `Dharti booking ${job.booking_no}: ${action === "start" ? "job started" : action === "return-tool" ? "tool returned" : "job completed"}. Equipment: ${job.equipment_name}.`,
+        )
+      : {};
+    return NextResponse.json({ ok: true, ...whatsapp });
   } catch (error) {
     await client.query("ROLLBACK");
     return NextResponse.json(

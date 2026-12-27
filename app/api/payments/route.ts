@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { pool, query } from "@/lib/db";
+import { notifyDemoUpdate } from "@/lib/notification";
 
 export async function GET() {
   const user = await getSession();
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
   try {
     await client.query("BEGIN");
     const booking = await client.query(
-      `SELECT b.total_amount,b.status,b.farmer_id,f.user_id FROM bookings b JOIN farmers f ON f.id=b.farmer_id WHERE b.id=$1 FOR UPDATE OF b`,
+      `SELECT b.booking_no,b.total_amount,b.status,b.farmer_id,f.user_id FROM bookings b JOIN farmers f ON f.id=b.farmer_id WHERE b.id=$1 FOR UPDATE OF b`,
       [bookingId],
     );
     if (!booking.rows[0]) throw new Error("Bill not found.");
@@ -56,7 +57,10 @@ export async function POST(request: Request) {
     ]);
     await client.query("UPDATE bookings SET reminder_sent_at=NULL WHERE id=$1", [bookingId]);
     await client.query("COMMIT");
-    return NextResponse.json({ ok: true });
+    const whatsapp = await notifyDemoUpdate(
+      `Dharti payment recorded for ${booking.rows[0].booking_no}: ₹${amount} via ${method}. Balance: ₹${outstanding - amount}.`,
+    );
+    return NextResponse.json({ ok: true, ...whatsapp });
   } catch (error) {
     await client.query("ROLLBACK");
     return NextResponse.json(

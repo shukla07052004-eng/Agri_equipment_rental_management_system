@@ -390,8 +390,7 @@ export function ReportDashboard() {
               </article>
             </section>
             <footer className="py-6 text-center text-xs text-slate-400">
-              Dharti Agri Rentals · Hindi message templates are available with each booking. WhatsApp remains
-              unconnected.
+              Dharti Agri Rentals · WhatsApp demo alerts go to the registered demo number.
             </footer>
           </>
         )}
